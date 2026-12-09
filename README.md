@@ -75,7 +75,7 @@ x86-64; this section will then carry the download steps. Until then, build the l
 `cargo build --release` and copy the shared library from `target/release/` to `native/jsonschema.so` (`.dylib` on
 macOS), the name the alias below points at.
 
-This module is built against **NeoC v0.3.1**: the library is required through a `.luaurc` alias and granted by its
+This module is built against **NeoC v0.3.2**: the library is required through a `.luaurc` alias and granted by its
 library name, never by the alias.
 
 ```json
@@ -86,7 +86,7 @@ library name, never by the alias.
 neoc run --allow jsonschema main.luau    # or { "allow": ["jsonschema"] } in neoc.json
 ```
 
-Native modules aren't supported on Windows. [NeoC's native-modules guide for v0.3.1](https://github.com/flying-dice/neoc/blob/v0.3.1/_docs/native-modules/neoc.md)
+Native modules aren't supported on Windows. [NeoC's native-modules guide for v0.3.2](https://github.com/flying-dice/neoc/blob/v0.3.2/_docs/native-modules/neoc.md)
 has the rest.
 
 **What the grant means.** A native library has the process's full power: a script that holds `jsonschema` can do
@@ -121,7 +121,7 @@ Every check runs in the neoc module kit, the image of the NeoC version this modu
 root. It builds what it tests and writes reports to `bench/out/`:
 
 ```sh
-kit() { docker run --rm -v "$PWD:/work" -v neoc-kit-cache:/cache ghcr.io/flying-dice/neoc-module-kit:0.3.1 "$@"; }
+kit() { docker run --rm -v "$PWD:/work" -v neoc-kit-cache:/cache ghcr.io/flying-dice/neoc-module-kit:0.3.2 "$@"; }
 kit doctor --strict             # the pins and the DRY rules, as CI checks them; builds nothing
 kit spec                        # bench against the Lute reference, then every feature against the built library
 kit spec --coverage --no-bench  # feature coverage, through the features alone
@@ -147,16 +147,16 @@ for Claude Code from `.claude/skills/`: [neoc-module-dev](.agents/skills/neoc-mo
 ## Release (planned)
 
 No release exists. To publish one: set `Cargo.toml`'s `version` to one not yet released, merge, and push the tag
-`v<version>`. `release.yml` (NeoC's reusable `native-module-release.yml@v0.3.1`) builds for Linux x86-64 and arm64 and
-macOS arm64 and x86-64, checks each library with NeoC v0.3.1, packages
+`v<version>`. `release.yml` (NeoC's reusable `native-module-release.yml@v0.3.2`) builds for Linux x86-64 and arm64 and
+macOS arm64 and x86-64, checks each library with NeoC v0.3.2, packages
 `neoc-jsonschema-<version>-<target>.tar.gz` (the library, `types/jsonschema.d.luau`, `manifest.json`) with its
 `.sha256`, and attaches them to the release. Running it by hand from `main` is a packaging rehearsal that builds and
 checks the archives and publishes nothing. When the first release exists, this README will gain the download steps.
 
 ## NeoC version
 
-Pinned to NeoC v0.3.1 in `Cargo.toml` (`neoc-module`, `neoc-module-spec`, locked in `Cargo.lock`), `ci.yml`,
-`release.yml` and the kit image (`:0.3.1`). To move, change all of them together and run
+Pinned to NeoC v0.3.2 in `Cargo.toml` (`neoc-module`, `neoc-module-spec`, locked in `Cargo.lock`), `ci.yml`,
+`release.yml` and the kit image (`:0.3.2`). To move, change all of them together and run
 `cargo update -p neoc-module -p neoc-module-spec`, then regenerate the declarations and run every check.
 
 ## Licence
