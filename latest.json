@@ -7,8 +7,8 @@
         "spec (aarch64-apple-darwin)": "success", 
         "spec (x86_64-apple-darwin)": "success"
     }, 
-    "commit": "3b593905fd574a3f6fbf84187e57c09998d87f66", 
-    "run_number": 3, 
+    "commit": "9e9e6e89b5863eb34ff45493bb4cd3d88a24eb60", 
+    "run_number": 4, 
     "platforms": {
         "arm64": {
             "coverage": {
@@ -22,12 +22,12 @@
                 }
             }, 
             "timings": {
-                "validate_every_tenth_broken": 3336.7075, 
-                "is_valid_small": 12.516, 
-                "is_valid_last_broken": 1500.1085000000003, 
-                "is_valid_large": 1517.238
+                "is_valid_small": 9.3835, 
+                "validate_every_tenth_broken": 2477.2194999999997, 
+                "is_valid_last_broken": 1082.2334999999998, 
+                "is_valid_large": 1080.9844999999998
             }, 
-            "fingerprint": "54ff03512fa524aadb633fc4209785b379a9398b2243569bdd520103c83bb572"
+            "fingerprint": "c2d091cb86e40db250a12962b08e0d752821de0016a0522d2b65f8eaa2e578d6"
         }, 
         "amd64": {
             "coverage": {
@@ -41,16 +41,16 @@
                 }
             }, 
             "timings": {
-                "validate_every_tenth_broken": 2249.478, 
-                "is_valid_small": 8.612, 
-                "is_valid_last_broken": 998.1289999999999, 
-                "is_valid_large": 1003.7975
+                "is_valid_small": 9.26, 
+                "validate_every_tenth_broken": 2622.7865, 
+                "is_valid_last_broken": 1098.0135, 
+                "is_valid_large": 1103.662
             }, 
-            "fingerprint": "27bed006b30570d902aa26019f2b2c2e75ac0805b9a38e2f36c84806e1d2807e"
+            "fingerprint": "c7b35a7887dd5c209f7281e88bd0399c842c35fed55ec6ee7f9329e39d12d294"
         }
     }, 
-    "run_id": 48281920568, 
+    "run_id": 48291626391, 
     "status": "failure", 
-    "runtime": "0.3.1", 
-    "date": "2026-12-09T10:31:01Z"
+    "runtime": "0.3.2", 
+    "date": "2026-12-09T11:27:53Z"
 }
