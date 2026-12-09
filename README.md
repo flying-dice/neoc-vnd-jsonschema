@@ -1,28 +1,12 @@
 # neoc-vnd-jsonschema
 
-[![Live CI status](https://github.com/flying-dice/neoc-vnd-jsonschema/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/flying-dice/neoc-vnd-jsonschema/actions/workflows/ci.yml)
-
-<a href="https://github.com/flying-dice/neoc-vnd-jsonschema/actions/workflows/ci.yml">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flying-dice/neoc-vnd-jsonschema/metrics/dashboard.dark.svg">
-    <img alt="Dynamic CI dashboard showing independent feature and unit line coverage, platform validation results and benchmark timings. Click for details." src="https://raw.githubusercontent.com/flying-dice/neoc-vnd-jsonschema/metrics/dashboard.light.svg" width="420">
-  </picture>
-</a>
-
-The CI badge above is live. The dashboard is read from the repository's dedicated `metrics` branch, which the shared
-native-module CI workflow updates after each push or manual run on `main`; a measurement that CI could not collect is
-shown as unavailable. Feature coverage measures Rust source lines executed through the Gherkin `.feature` files, unit
-coverage measures them independently through the Rust unit tests, and performance shows measured execution times per
-Linux architecture. Hosted-runner timings vary.
-
 JSON Schema validation as a native [NeoC](https://github.com/flying-dice/neoc) module: a Rust crate over the
 [`jsonschema`](https://crates.io/crates/jsonschema) crate, built as a shared library (`neoc-jsonschema.so`, `.dylib` on
 macOS) that `neoc` loads with `require("@jsonschema")`. It is the native rebuild of the old linked-crate
 `vnd:jsonschema`.
 
-**Status: unreleased.** No release or tag exists yet, so there is nothing to download; build it from source (see
-[Develop](#develop)). `Cargo.toml` says `0.1.0`, which is a placeholder: the first release will tag the next unused
-`v<version>`.
+**Releases:** each version is a [GitHub Release](https://github.com/flying-dice/neoc-vnd-jsonschema/releases) tagged `v<version>` (`Cargo.toml`'s version); see
+[Get the library](#get-the-library). To build from source instead, see [Develop](#develop).
 
 ## API
 
@@ -69,13 +53,30 @@ limits to know:
 
 ## Get the library
 
-There is no release yet, so no archive to fetch. When `v<version>` is tagged, `release.yml` will attach one archive per
-machine (`neoc-jsonschema-<version>-<target>.tar.gz`, with its `.sha256`) for Linux x86-64 and arm64 and macOS arm64 and
-x86-64; this section will then carry the download steps. Until then, build the library locally with
-`cargo build --release` and copy the shared library from `target/release/` to `native/jsonschema.so` (`.dylib` on
-macOS), the name the alias below points at.
+Each release has one archive per machine, with a `.sha256` next to it. Nothing fetches it for you. Download it once per
+machine, into a `native/` folder in your project:
 
-This module is built against **NeoC v0.3.2**: the library is required through a `.luaurc` alias and granted by its
+| machine | `t` | `e` |
+|---|---|---|
+| Linux x86-64 | `x86_64-unknown-linux-gnu` | `so` |
+| Linux arm64 | `aarch64-unknown-linux-gnu` | `so` |
+| macOS arm64 | `aarch64-apple-darwin` | `dylib` |
+| macOS x86-64 | `x86_64-apple-darwin` | `dylib` |
+
+```sh
+v=<version> t=x86_64-unknown-linux-gnu e=so   # a released <version> (see the releases page), your machine's row
+a=neoc-jsonschema-$v-$t.tar.gz
+u=https://github.com/flying-dice/neoc-vnd-jsonschema/releases/download/v$v
+curl -fsSLO "$u/$a" && curl -fsSLO "$u/$a.sha256" && shasum -a 256 -c "$a.sha256" &&
+  mkdir -p native && tar xzf "$a" -C native "neoc-jsonschema.$e" "types/jsonschema.d.luau" &&
+  mv "native/neoc-jsonschema.$e" "native/jsonschema.$e" && rm "$a" "$a.sha256"
+```
+
+Nothing is unpacked unless both downloads succeed and `shasum` prints `OK`. To build the library locally instead, run
+`cargo build --release` and copy the shared library from `target/release/` to `native/jsonschema.so` (`.dylib` on macOS),
+the name the alias below points at.
+
+This module is built against **NeoC v0.3.3**: the library is required through a `.luaurc` alias and granted by its
 library name, never by the alias.
 
 ```json
@@ -86,7 +87,7 @@ library name, never by the alias.
 neoc run --allow jsonschema main.luau    # or { "allow": ["jsonschema"] } in neoc.json
 ```
 
-Native modules aren't supported on Windows. [NeoC's native-modules guide for v0.3.2](https://github.com/flying-dice/neoc/blob/v0.3.2/_docs/native-modules/neoc.md)
+Native modules aren't supported on Windows. [NeoC's native-modules guide for v0.3.3](https://github.com/flying-dice/neoc/blob/v0.3.3/_docs/native-modules/neoc.md)
 has the rest.
 
 **What the grant means.** A native library has the process's full power: a script that holds `jsonschema` can do
@@ -121,7 +122,7 @@ Every check runs in the neoc module kit, the image of the NeoC version this modu
 root. It builds what it tests and writes reports to `bench/out/`:
 
 ```sh
-kit() { docker run --rm -v "$PWD:/work" -v neoc-kit-cache:/cache ghcr.io/flying-dice/neoc-module-kit:0.3.2 "$@"; }
+kit() { docker run --rm -v "$PWD:/work" -v neoc-kit-cache:/cache ghcr.io/flying-dice/neoc-module-kit:0.3.3 "$@"; }
 kit doctor --strict             # the pins and the DRY rules, as CI checks them; builds nothing
 kit spec                        # bench against the Lute reference, then every feature against the built library
 kit spec --coverage --no-bench  # feature coverage, through the features alone
@@ -137,26 +138,26 @@ and checks); the coverage gates and bench thresholds are in [`bench/kit.toml`](b
 
 **Evidence so far.** In one Linux run, 98 Gherkin cases and 15 unit tests passed, and a real host `@neoc/json` handle was
 verified to keep its mutations and nulls through validation. That is a record of that run, not a standing claim: counts
-change as the suite grows, and the live badge and the CI run are what say whether `main` is green and what the gates
+change as the suite grows, and the CI run is what says whether `main` is green and what the gates
 measured.
 
 Two agent skills come with the repository (`git clone --recurse-submodules`, or `git submodule update --init`), linked
 for Claude Code from `.claude/skills/`: [neoc-module-dev](.agents/skills/neoc-module-dev/SKILL.md) and
 [fd-build](.agents/skills/fd-build/SKILL.md).
 
-## Release (planned)
+## Release
 
-No release exists. To publish one: set `Cargo.toml`'s `version` to one not yet released, merge, and push the tag
-`v<version>`. `release.yml` (NeoC's reusable `native-module-release.yml@v0.3.2`) builds for Linux x86-64 and arm64 and
-macOS arm64 and x86-64, checks each library with NeoC v0.3.2, packages
+To publish a version: set `Cargo.toml`'s `version` to one not yet released, merge, and push the tag
+`v<version>`. `release.yml` (NeoC's reusable `native-module-release.yml@v0.3.3`) builds for Linux x86-64 and arm64 and
+macOS arm64 and x86-64, checks each library with NeoC v0.3.3, packages
 `neoc-jsonschema-<version>-<target>.tar.gz` (the library, `types/jsonschema.d.luau`, `manifest.json`) with its
 `.sha256`, and attaches them to the release. Running it by hand from `main` is a packaging rehearsal that builds and
-checks the archives and publishes nothing. When the first release exists, this README will gain the download steps.
+checks the archives and publishes nothing.
 
 ## NeoC version
 
-Pinned to NeoC v0.3.2 in `Cargo.toml` (`neoc-module`, `neoc-module-spec`, locked in `Cargo.lock`), `ci.yml`,
-`release.yml` and the kit image (`:0.3.2`). To move, change all of them together and run
+Pinned to NeoC v0.3.3 in `Cargo.toml` (`neoc-module`, `neoc-module-spec`, locked in `Cargo.lock`), `ci.yml`,
+`release.yml` and the kit image (`:0.3.3`). To move, change all of them together and run
 `cargo update -p neoc-module -p neoc-module-spec`, then regenerate the declarations and run every check.
 
 ## Licence
